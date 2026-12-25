@@ -4925,16 +4925,16 @@ var SND=(function(){let ac,gain,mg,vg,tm,mus,file;const init=()=>{if(!ac){/* iPh
  let pend=0;const warm=L=>{if(init())L.forEach(t=>{const p=LINES.parts(t);p&&p.forEach(clip)})};
  return{init,mic,beep,music,playFile,stop,say,hush,warm,loadOwn,speaking,own:()=>own,play:async k=>{if(!init())return;hush();const b=await clip(k);if(b){const s=ac.createBufferSource();s.buffer=b;s.connect(vg);s.start(0,b._a,b._l);vs.push(s)}else robot(k.replace('#',''))},beatsAt,beatTime,unlock(){init();loadOwn()}}})();
 /* 鏡頭與 AI */
-var CAM=(function(){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');let st=null,pose=null,gest=null,face=null,faceErr=false,faceP=null,np=0,loading=null,lastT=-1,gestErr=false,mdl='';
+var CAM=(function(){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');let st=null,pose=null,gest=null,face=null,faceErr=false,faceP=null,np=0,loading=null,lastT=-1,mdl='';
  const WASM='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm',G='https://storage.googleapis.com/mediapipe-models/';
  const small=()=>Math.min(screen.width,screen.height)<700||/iPhone|iPad|Android/i.test(navigator.userAgent);
  const modelName=()=>CFG.v.model==='auto'?(small()?'lite':'full'):CFG.v.model;
  async function fetchModel(url,on){let c=null;try{c=await caches.open('fitlab-models');const h=await c.match(url);if(h)return new Uint8Array(await h.arrayBuffer())}catch(e){}
   const r=await fetch(url);if(!r.ok)throw new Error('模型下載失敗（'+r.status+'）');const tot=+r.headers.get('content-length')||0,rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;on&&on(tot?n/tot:0)}const u=new Uint8Array(n);let o=0;ch.forEach(x=>{u.set(x,o);o+=x.length});try{if(c)await c.put(url,new Response(u))}catch(e){}return u}
- async function load(on){if(pose&&mdl===modelName())return;if(loading)return loading;loading=(async()=>{const nm=modelName();on&&on('載入 AI 引擎',.05);const fs=await MPV.FilesetResolver.forVisionTasks(WASM);const buf=await fetchModel(G+'pose_landmarker/pose_landmarker_'+nm+'/float16/1/pose_landmarker_'+nm+'.task',p=>on&&on('下載人體骨架模型（只有第一次需要）',.1+p*.6));
+ async function load(on){if(pose&&mdl===modelName()&&gest)return;if(loading)return loading;loading=(async()=>{const nm=modelName();on&&on('載入 AI 引擎',.05);const fs=await MPV.FilesetResolver.forVisionTasks(WASM);const buf=await fetchModel(G+'pose_landmarker/pose_landmarker_'+nm+'/float16/1/pose_landmarker_'+nm+'.task',p=>on&&on('下載人體骨架模型（只有第一次需要）',.1+p*.6));
    const mk=d=>MPV.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
    if(pose)pose.close();try{pose=await mk('GPU')}catch(e){pose=await mk('CPU')}np=1;mdl=nm;
-   if(!gest&&!gestErr)try{on&&on('載入手勢辨識',.75);const gb=await fetchModel(G+'gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',p=>on&&on('下載手勢辨識模型',.75+p*.2));gest=await MPV.GestureRecognizer.createFromOptions(fs,{baseOptions:{modelAssetBuffer:gb,delegate:'CPU'},runningMode:'IMAGE',numHands:1,minHandDetectionConfidence:.4})}catch(e){gestErr=true}
+   if(!gest)try{on&&on('載入手勢辨識',.75);const gb=await fetchModel(G+'gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',p=>on&&on('下載手勢辨識模型',.75+p*.2));gest=await MPV.GestureRecognizer.createFromOptions(fs,{baseOptions:{modelAssetBuffer:gb,delegate:'CPU'},runningMode:'IMAGE',numHands:1,minHandDetectionConfidence:.4})}catch(e){console.warn('手勢模型沒有載入',e)}
    on&&on('完成',1)})();try{await loading}finally{loading=null}}
  /* 臉部模型：只有需要閉眼或心率時才下載 */
  function loadFace(){if(face||faceErr)return Promise.resolve();return faceP=faceP||(async()=>{try{const fs=await MPV.FilesetResolver.forVisionTasks(WASM),b=await fetchModel(G+'face_landmarker/face_landmarker/float16/1/face_landmarker.task');face=await MPV.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:b,delegate:'CPU'},runningMode:'IMAGE',numFaces:2,outputFaceBlendshapes:true,minFaceDetectionConfidence:.4})}catch(e){faceErr=true}faceP=null})()}
@@ -4960,8 +4960,10 @@ var CAM=(function(){const v=document.createElement('video');v.muted=true;v.plays
  let ts=0;async function people(n){if(pose&&np!==n){np=n;await pose.setOptions({numPoses:n})}}
  function detect(){if(!pose||!st||v.readyState<2||v.currentTime===lastT)return null;lastT=v.currentTime;ts=Math.max(ts+1,performance.now());const r=pose.detectForVideo(v,ts);return{lm:r.landmarks,wl:r.worldLandmarks}}
  const hc=document.createElement('canvas');hc.width=hc.height=256;const hg=hc.getContext('2d',{willReadFrequently:true});
- function thumb(p,H,asp){if(!gest)return false;for(const[w,e,i]of[[15,13,19],[16,14,20]]){if(p[w].v<.4)continue;const cx=(p[w].x*.45+p[i].x*.55),cy=(p[w].y*.45+p[i].y*.55),s=H*.24,vw=v.videoWidth,vh=v.videoHeight;hg.fillStyle='#000';hg.fillRect(0,0,256,256);hg.drawImage(v,(cx-s/2)*vh,(cy-s/2)*vh,s*vh,s*vh,0,0,256,256);const r=gest.recognize(hc),g=r.gestures[0]&&r.gestures[0][0];if(g&&g.categoryName==='Thumb_Up'&&g.score>.5)return true}return false}
- return{v,load,loadFace,loadHand,backHands,get hasHand(){return!!hand},grab,eyes,faces,skin,start,stop,detect,thumb,people,small,get hasFace(){return!!face},get on(){return!!st},get hasGest(){return!!gest},ready:()=>!!pose,async devices(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){return[]}}}})();
+ /* 真的比讚：拇指伸直朝上、是整隻手最高點，其他手指收起。握拳、拿器材、手叉腰都不算 */
+ function upThumb(L){if(!L||L.length<21)return false;const D=(a,b)=>Math.hypot(L[a].x-L[b].x,L[a].y-L[b].y),pm=D(0,9)||1e-6,k=Math.max(pm,D(5,17)),dx=L[4].x-L[2].x,dy=L[2].y-L[4].y;if(dy<.3*k||Math.abs(dx)>1.6*dy)return false;let top=9;for(let i=5;i<21;i++)top=Math.min(top,L[i].y);if(top-L[4].y<.2*k)return false;return[[8,6],[12,10],[16,14],[20,18]].filter(([t,q])=>D(t,0)<D(q,0)*1.3).length>=3}
+ function thumb(p,H,minY){if(!gest)return false;for(const[w,e,i]of[[15,13,19],[16,14,20]]){if(p[w].v<.4||(minY!=null&&p[w].y>minY))continue;const cx=(p[w].x*.45+p[i].x*.55),cy=(p[w].y*.45+p[i].y*.55),s=H*.24,vw=v.videoWidth,vh=v.videoHeight;hg.fillStyle='#000';hg.fillRect(0,0,256,256);hg.drawImage(v,(cx-s/2)*vh,(cy-s/2)*vh,s*vh,s*vh,0,0,256,256);const r=gest.recognize(hc),g=r.gestures[0]&&r.gestures[0][0];if(g&&g.categoryName==='Thumb_Up'&&g.score>.5&&upThumb(r.landmarks&&r.landmarks[0]))return true}return false}
+ return{v,load,loadFace,loadHand,backHands,get hasHand(){return!!hand},grab,eyes,faces,skin,start,stop,detect,thumb,upThumb,people,small,get hasFace(){return!!face},get on(){return!!st},get hasGest(){return!!gest},ready:()=>!!pose,async devices(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){return[]}}}})();
 /* 藍牙心率帶 */
 var HRB=(function(){const d=[null,null];return{ok:()=>!!navigator.bluetooth,get:i=>d[i]&&performance.now()-d[i].t<6000?d[i].v:null,on:i=>!!(d[i]&&d[i].dev),async connect(i){const dev=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});const s=await dev.gatt.connect(),c=await(await s.getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');await c.startNotifications();d[i]={dev,v:null,t:0};c.addEventListener('characteristicvaluechanged',e=>{const x=e.target.value;d[i].v=x.getUint8(0)&1?x.getUint16(1,true):x.getUint8(1);d[i].t=performance.now()});dev.addEventListener('gattserverdisconnected',()=>{d[i]=null});return dev.name||'心率帶'}}})();
 /* 雲端（Google 試算表） */
@@ -5003,9 +5005,9 @@ async function demoFor(i,side){clearVid();$('#demo').hidden=false;const me=S.i;c
  $('#demoMus').textContent=i.mus.length?'主要使用：'+i.mus.map(x=>MUS[x]).join('、'):''}
 function prep(){const q=cur(),i=q.it;SND.stop();S.phase='ready';S.ph=0;S.dph=0;S.lastRep=0;S.dur=i.dur?(i.dur.length>1?(S.opt.dur&&i.dur.includes(S.opt.dur)?S.opt.dur:i.dur[0]):i.dur[0]):0;S.segs=segs(i);S.t0=0;S.ended=0;S.inp=null;S.cmd=null;S.said={};S.tEnter=now();S.auto=0;S.center=[null,null];
  const res=S.ses.map(s=>s.items[i.id]);S.need=IT[i.id].type==='tap'?'btn':'pose';S.gr=null;S.hr=null;S.bh=null;if(!simOn&&(i.id==='slsC'||(CFG.v.camHR&&(i.hr||i.hr3))))CAM.loadFace();if(!simOn&&i.id==='scratch')CAM.loadHand();
- S.P=S.ses.map((s,k)=>({on:q.who.includes(k),cal:ENG.Calib(),thumb:0,okk:false,trk:null,m:null,hr:Object.assign({},(res[k]&&res[k].hr)||{}),snap:null,seen:0}));
+ S.P=S.ses.map((s,k)=>({on:q.who.includes(k),cal:ENG.Calib(),arm:false,okk:false,trk:null,m:null,hr:Object.assign({},(res[k]&&res[k].hr)||{}),snap:null,seen:0}));
  if(!simOn)CAM.people(S.ses.length).catch(()=>{});
- UI.stage.ready(S);demoFor(i,q.side);SND.say(i.name+'。'+(q.side?(q.side==='L'?'左':'右')+i.sname+'。':'')+i.how[0]+(S.need==='pose'?(CFG.v.gesture==='hand'||!CAM.hasGest&&!simOn?'。準備好請把手舉過頭。':'。準備好請比出讚的手勢。'):'')+(S.i===0?'。如果覺得不舒服，請馬上停下來，身體最重要':''),true);SND.warm(['3','2','1','開始計時','準備開始'].concat(...Object.values(LINES.CH)))}
+ UI.stage.ready(S);demoFor(i,q.side);SND.say(i.name+'。'+(q.side?(q.side==='L'?'左':'右')+i.sname+'。':'')+i.how[0]+(S.need==='pose'&&gmode()!=='none'?(gmode()==='hand'?'。準備好請把手舉過頭。':'。準備好請比出讚的手勢。'):'')+(S.i===0?'。如果覺得不舒服，請馬上停下來，身體最重要':''),true);SND.warm(['3','2','1','開始計時','準備開始'].concat(...Object.values(LINES.CH)))}
 function begin(){if(!S||S.phase!=='ready')return;const i=it(),q=cur();SND.init();if(i.type==='tap'){S.phase='run';S.t0=now();UI.stage.tap(S);return}
  q.who.forEach(k=>{const P=S.P[k],c=P.cal.get()||{H:.7,torso:.2,hipY:.5,hL:.5,hR:.5,kL:.68,kR:.68,aL:.85,aR:.85,axL:.55,axR:.45,hipX:.5,yaw:0,stand:true};P.c=c;const b=HRB.get(k);if(b&&i.hr)P.hr[i.hr[0]]=b});
  S.phase='count';S.cd=now()+CFG.v.cd*1000;S.cdN=99;S.t0=S.cd;UI.stage.count(S);SND.say(CFG.v.cheer&&CFG.v.cd>=5?LINES.pick('start'):'準備開始',true);
@@ -5061,6 +5063,13 @@ function assign(d,a,t){const q=cur();if(simOn){q.who.forEach(k=>{S.P[k].m=conv(d
  const used=new Set(),pr=[];ms.forEach((m,j)=>[0,1].forEach(k=>pr.push([Math.abs(m.hp.x-S.center[k]),j,k])));pr.sort((x,y)=>x[0]-y[0]);const uk=new Set();pr.forEach(([s,j,k])=>{if(used.has(j)||uk.has(k)||s>a*.35)return;used.add(j);uk.add(k);S.P[k].m=ms[j];S.P[k].seen=t;S.center[k]=ms[j].hp.x})}
 /* 就位檢查 */
 let gT=0;
+/* 實際使用的開始方式：手勢模型沒載入時，不會自己改成舉手，只能按按鈕 */
+const gmode=()=>{const m=CFG.v.gesture;return simOn||CAM.hasGest||m==='hand'?m:m==='both'?'hand':'none'};
+/* 開始手勢：這一項要先看到手放下，再保持 0.8 秒、至少四分之三的畫面都是才算 */
+function hold(P,g,t){if(!P.arm){P.off=g?0:(P.off||0)+1;P.hint=g?'請先把手放下，再比一次':'';if(P.off>=3){P.arm=true;P.hint=''}return false}
+ if(!g){P.miss=(P.miss||0)+1;P.gm=(P.gm||0)+1;if(P.miss>=2){P.g0=0;P.gn=0;P.hint=''}return false}
+ P.miss=0;if(!P.g0||t-P.gl>1500){P.g0=t;P.gn=P.gm=0}P.gl=t;P.gn++;P.hint='看到了，請保持一下';return P.gn>=Math.max(3,3*P.gm)&&t-P.g0>=800}
+function unarm(P){P.arm=false;P.off=P.miss=P.g0=P.gn=0;P.hint='';P.okk=false}
 function readyCheck(t,a){const q=cur(),i=q.it;const L=[];let all=true;
  q.who.forEach(k=>{const P=S.P[k],m=P.m,fresh=m&&t-P.seen<700;let msg='',ok=false;if(!fresh)msg='請站到鏡頭前';
   if(fresh){const pl=ENG.place(m,S.ses[k].person.height,a,CFG.v.vfov);P.place=pl;const nd=need(i),full=ENG.inFrame(m.p,a,false)&&(nd===90?Math.max(m.p[27].v,m.p[28].v):Math.min(m.p[27].v,m.p[28].v))>.4;
@@ -5070,9 +5079,9 @@ function readyCheck(t,a){const q=cur(),i=q.it;const L=[];let all=true;
  S.gap=null;if(q.who.length===2&&S.P[0].ok&&S.P[1].ok){const A=S.P[0],B=S.P[1],need=i.space||1.2,g=Math.abs(A.m.hp.x-B.m.hp.x)*(A.place.mPerUnit+B.place.mPerUnit)/2,dd=A.place.d-B.place.d;S.gap={g,need,dd};if(simOn){}else if(g<need){all=false;A.msg=B.msg='兩人再分開一點，還差約 '+Math.max(10,Math.round((need-g)*10)*10)+' 公分'}else if(Math.abs(dd)>.6){all=false;const f=dd>0?A:B;f.msg='往前一步，和另一位站齊'}}
  if(i.type==='ball'&&!simOn&&!S.bh&&all){all=false;S.P[q.who[0]].msg=S.bclash?'球和衣服顏色太像，請換一顆不同顏色的球':'兩手各拿一顆球放在胸前，讓鏡頭看到'}
  const simReady=simOn&&t-S.tEnter>1400;if(S.gap&&S.gap.g<S.gap.need&&t-(S.gs||0)>9000&&SND.say('兩人再分開一點'))S.gs=t;
- if(all&&t-gT>(CAM.small()?260:160)){gT=t;q.who.forEach(k=>{const P=S.P[k];if(P.okk)return;let g=false;const m=P.m,mode=CFG.v.gesture;if(simOn)g=simReady;else{if(mode!=='hand'&&CAM.hasGest)g=CAM.thumb(m.p,P.place.H,a);if(!g&&(mode!=='thumb'||!CAM.hasGest))g=(m.p[15].y<m.p[0].y-.02&&m.p[15].v>.5)||(m.p[16].y<m.p[0].y-.02&&m.p[16].v>.5)}
-   P.thumb=g?P.thumb+1:Math.max(0,P.thumb-1);if(P.thumb>=4||(P.thumb>=2&&CAM.small())){P.okk=true;SND.beep(1000+k*200,.15,.5)}})}
- if(!all)q.who.forEach(k=>{if(!S.P[k].ok)S.P[k].thumb=0});
+ if(all&&t-gT>(CAM.small()?260:160)){gT=t;q.who.forEach(k=>{const P=S.P[k];if(P.okk)return;let g=false;const m=P.m,mode=gmode();if(simOn)g=simReady;else{if(mode==='thumb'||mode==='both')g=CAM.thumb(m.p,P.place.H,i.floor?null:m.hp.y-.1*m.torso);if(!g&&(mode==='hand'||mode==='both'))g=(m.p[15].y<m.p[0].y-.02&&m.p[15].v>.5)||(m.p[16].y<m.p[0].y-.02&&m.p[16].v>.5)}
+   if(hold(P,g,t)){P.okk=true;P.hint='';SND.beep(1000+k*200,.15,.5)}})}
+ if(!all)q.who.forEach(k=>{const P=S.P[k];if(!P.ok){P.g0=P.gn=0;P.hint=''}});
  if(all&&q.who.every(k=>S.P[k].okk))begin();else UI.stage.check(S,all)}
 /* 影像判讀：眼睛、球 */
 function visTick(t,a){const i=it(),q=cur();if(i.id==='slsC'){if(t-(S.eyT||0)>(S.phase==='run'?170:500)){S.eyT=t;q.who.forEach(k=>{const P=S.P[k];if(!P.m)return;if(simOn){if(P.trk)P.trk.eyes=t-S.t0>1200?1:0;return}const H=(P.c||P.cal.get()||{}).H;if(!H||!CAM.hasFace)return;const e=CAM.eyes(P.m.p,H);if(S.phase==='ready'){/* 先記住這個人睜眼的樣子 */if(e>=0){(P.eb=P.eb||[]).push(e);if(P.eb.length>9)P.eb.shift()}}else if(P.trk){const b=P.eb&&P.eb.length?ENG.med(P.eb):.15;P.trk.eyes=e<0?-1:e>Math.min(.55,b+.22)?1:0}})}}
@@ -5099,7 +5108,7 @@ function hrTick(t,e){const i=it(),q=cur();if(!CFG.v.camHR||(!simOn&&!CAM.hasFace
  if(t-(X.et||0)>900){X.et=t;q.who.forEach(k=>{if(X.done[key+k])return;const r=X.M[k].est();if(!r||r.q<.45||X.M[k].secs()<14){if(r)X['p'+k]=null;return}const p=X['p'+k];X['p'+k]=r.bpm;if(p!=null&&Math.abs(p-r.bpm)<=4&&(!i.hr3||e>w[1]-4||S.phase==='pre')){X.done[key+k]=1;put(k,w[2],r.bpm)}})}
  function put(k,n,b){S.P[k].hrs=1;SND.beep(1100,.12,.4);if(S.phase==='pre'){S.P[k].hr[i.hr?i.hr[0]:'運動前']=b;UI.stage.preDone(S,k,b)}else UI.stage.setHRn(k,n,i.hr3?Math.round(b/2):b)}}
 function preHR(){if(!S||S.phase!=='ready')return;S.phase='pre';S.rec=now();S.hr=null;UI.stage.pre(S);SND.say('請走近鏡頭，臉放進畫面中間，保持不動二十秒',true)}
-function backReady(){if(!S||S.phase!=='pre')return;S.phase='ready';S.tEnter=now();const hr=S.P.map(P=>P.hr);UI.stage.ready(S);S.P.forEach((P,k)=>P.hr=hr[k])}
+function backReady(){if(!S||S.phase!=='pre')return;S.phase='ready';S.tEnter=now();const hr=S.P.map(P=>P.hr);UI.stage.ready(S);S.P.forEach((P,k)=>{P.hr=hr[k];unarm(P)})}
 /* 加油：間隔由後台設定；做反應題時不出聲，避免干擾 */
 function cheer(t,el,tr){const i=it(),g=[0,17,10][CFG.v.cheer];if(!g||['cmd','ball','tap','tug'].includes(i.type)||tr.some(T=>T.cue)||cur().who.some(k=>t-S.P[k].seen>1200))return;if(S.dur&&S.dur-el<13&&i.type!=='flexr'&&i.type!=='rom')return;if(['flexr','rom','reach'].includes(i.type)){if(el>5&&!S.said.br){S.said.br=1;SND.say('呼吸不要停，慢慢吐氣')}return}
  if(i.type==='hold'&&!tr.some(T=>T.run&&!T.done&&T.val>5))return;if(el<6||t-(S.chT||S.t0)<g*1000)return;if(SND.say(LINES.pick(i.type==='hold'?'hold':'go')))S.chT=t}
@@ -5184,7 +5193,7 @@ function tick(){let t=now();const a=asp();const tapish=it().type==='tap';
  if(S.phase==='pre'){const e=(t-S.rec)/1000;hrTick(t,e);UI.stage.preTick(S,e);if(e>32)backReady();return}
  if(S.phase==='rec'){const e=(t-S.rec)/1000;hrTick(t,e);UI.stage.recTick(S,e);const h=HR_AT[it().id];if(h&&e>=60&&!S.said.r60){S.said.r60=1;SND.beep(1000,.3,.6);SND.say(CFG.v.camHR&&(simOn||CAM.hasFace)?'請再走近鏡頭，量休息一分鐘後的心率':'休息一分鐘，請量心率',true);cur().who.forEach(k=>{const b=HRB.get(k);if(b)UI.stage.setHR(k,it().hr[it().hr.length-1],b)})}if(it().hr3)[[60,'第一次脈搏，開始數'],[90,'停，記錄第一次'],[120,'第二次脈搏，開始數'],[150,'停，記錄第二次'],[180,'第三次脈搏，開始數'],[210,'停，記錄第三次']].forEach(([x,m])=>{if(e>=x&&!S.said['p'+x]){S.said['p'+x]=1;SND.beep(x%60?500:1000,.3,.6);SND.say(m,true)}})}
  if(S.phase==='done'&&CFG.v.autoNext&&!S.hold&&t-S.doneAt>9000)next()}
-return{simPose,need,faceTx,preHR,backReady,GN,open,close,quit,begin,finishRun,commit,next,skip,redo,end,boot,derive,prep,get S(){return S},CMD,total,resumeBoot:async()=>{if(await boot()){prep();cancelAnimationFrame(raf);loop()}}}})();
+return{simPose,need,gmode,hold,faceTx,preHR,backReady,GN,open,close,quit,begin,finishRun,commit,next,skip,redo,end,boot,derive,prep,get S(){return S},CMD,total,resumeBoot:async()=>{if(await boot()){prep();cancelAnimationFrame(raf);loop()}}}})();
 
 /* ===== 介面 ===== */
 var UI=(function(){
@@ -5228,11 +5237,11 @@ const stage={
  ready(S){const q=S.q[S.i],i=q.it;$('#stage').dataset.who=q.who.join('');$('#stage').dataset.ph='ready';$('#stage').dataset.floor=i.floor?1:0;$('#rot').hidden=!i.floor;$('#sName').textContent=i.name+(q.side?'・'+(q.side==='L'?'左':'右')+i.sname:'');$('#sStep').textContent='第 '+(q.k+1)+' 項，共 '+S.ids.length+' 項';$('#sTime').textContent=S.dur?fmt(S.dur):'';$('#over').hidden=true;$('#panel').hidden=true;$('#tapBox').hidden=true;$('#rec').hidden=true;
   [0,1].forEach(k=>{const on=q.who.includes(k);if(S.ses[k])$('#n'+k).textContent=nm(S,k);big(k,'','');$('#c'+k).textContent='';$('#x'+k).textContent='';$('#p'+k).dataset.ok='0';$('#p'+k).classList.toggle('off',!on)});
   $('#how').hidden=false;$('#how').innerHTML='<ol>'+i.how.map(h=>'<li>'+esc(h)+'</li>').join('')+'</ol><p>'+(i.gear?'準備：'+esc(i.gear)+'。':'')+'鏡頭拍'+esc(i.view)+(i.view==='側面'?'，身體側對鏡頭':'')+'。</p>'+(i.guard?'<p class="gd">這項需要有人在旁邊保護。</p>':'')+(i.load?'<div class="ld">'+q.who.map(k=>'<label>'+(q.who.length>1?esc(nm(S,k))+' ':'')+'使用重量<span><input id="ld'+k+'" type="number" inputmode="decimal" min="0" max="200" step=".5" value="'+(S.ld&&S.ld[k]||'')+'"><i>公斤</i></span></label>').join('')+'</div>':'');
-  $('#gest').hidden=S.need!=='pose';$('#gest').textContent=CFG.v.gesture==='hand'||!CAM.hasGest&&!S.opt.sim?'準備好，舉手過頭':CFG.v.gesture==='both'?'準備好，比讚或舉手':'準備好，比個讚';fitHow();act([['開始檢測',()=>{loadOf(S);ST.begin()},'pri']].concat(i.hr&&CFG.v.camHR&&(S.opt.sim||CAM.hasFace||true)?[['先量運動前心率',()=>{if(!S.opt.sim&&!CAM.hasFace)return toast('心率功能載入中，請稍等幾秒再按');ST.preHR()}]]:[],[['跳過',ST.skip]]))},
+  $('#gest').hidden=S.need!=='pose';$('#gest').textContent={hand:'準備好，舉手過頭',both:'準備好，比讚或舉手',thumb:'準備好，手抬到胸前比讚',none:'手勢辨識沒有載入，請按「開始檢測」'}[ST.gmode()];fitHow();act([['開始檢測',()=>{loadOf(S);ST.begin()},'pri']].concat(i.hr&&CFG.v.camHR&&(S.opt.sim||CAM.hasFace||true)?[['先量運動前心率',()=>{if(!S.opt.sim&&!CAM.hasFace)return toast('心率功能載入中，請稍等幾秒再按');ST.preHR()}]]:[],[['跳過',ST.skip]]))},
  pre(S){const q=S.q[S.i];$('#stage').dataset.ph='rec';$('#how').hidden=true;$('#gest').hidden=true;$('#rec').hidden=false;$('#rec').innerHTML='<h3>量運動前心率</h3><p id="hrMsg" role="status"></p><p class="nt">臉靠近鏡頭約 50 公分，光線要亮，保持不動約 20 秒。</p>'+q.who.map(k=>'<p class="res">'+esc(nm(S,k))+' <strong id="pr'+k+'">—</strong> 下／分</p>').join('');act([['回到準備',ST.backReady]])},
  preTick(S,e){const x=$('#hrMsg');if(x)x.textContent=(S.hr&&S.hr.msg)||'量測中';if(S.q[S.i].who.every(k=>S.P[k].preOk)){S.P.forEach(P=>P.preOk=0);setTimeout(ST.backReady,1500)}},
  preDone(S,k,b){const x=$('#pr'+k);if(x)x.textContent=b;S.P[k].preOk=1},
- check(S,all){const q=S.q[S.i];loadOf(S);q.who.forEach(k=>{const P=S.P[k];$('#p'+k).dataset.ok=P.okk?'2':P.ok&&all?'1':'0';$('#c'+k).textContent=P.okk?'準備好了':P.msg||(CFG.v.gesture==='hand'||!CAM.hasGest&&!S.opt.sim?'位置剛好，舉手過頭就開始':'位置剛好，比讚就開始');$('#x'+k).textContent=P.place?'距離鏡頭約 '+P.place.d.toFixed(1)+' 公尺'+(S.gap?'，兩人相距約 '+S.gap.g.toFixed(1)+' 公尺':'')+(P.fa!=null?'，'+ST.faceTx(P.fa):''):''})},
+ check(S,all){const q=S.q[S.i];loadOf(S);q.who.forEach(k=>{const P=S.P[k];$('#p'+k).dataset.ok=P.okk?'2':P.ok&&all?'1':'0';$('#c'+k).textContent=P.okk?'準備好了':P.msg||P.hint||{hand:'位置剛好，舉手過頭就開始',both:'位置剛好，比讚或舉手就開始',thumb:'位置剛好，手抬到胸前比讚就開始',none:'位置剛好，請按「開始檢測」'}[ST.gmode()];$('#x'+k).textContent=P.place?'距離鏡頭約 '+P.place.d.toFixed(1)+' 公尺'+(S.gap?'，兩人相距約 '+S.gap.g.toFixed(1)+' 公尺':'')+(P.fa!=null?'，'+ST.faceTx(P.fa):''):''})},
  count(S){$('#stage').dataset.ph='count';$('#how').hidden=true;$('#gest').hidden=true;$('#over').hidden=false;$('#over').className='cd';S.q[S.i].who.forEach(k=>{$('#c'+k).textContent='';$('#x'+k).textContent=''});act([['取消',ST.redo]])},
  num(n){const o=$('#over');o.textContent=n;o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop')},
  run(S){const i=S.q[S.i].it;$('#stage').dataset.ph='run';$('#over').hidden=true;$('#panel').hidden=true;act([['結束',()=>ST.finishRun(true),'pri'],['重來',ST.redo],['跳過',ST.skip]])},
