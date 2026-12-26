@@ -65,15 +65,15 @@ var ITEMS=[
  how:['側身站好，手臂向前平舉','腳跟不離地，盡量往前伸','腳不能移動'],std:'鏡頭依身高換算前伸距離，為估計值'},
 {id:'sitreach',name:'椅子坐姿體前彎',part:'腿後側',cat:'flex',type:'flexr',view:'側面',sug:1,dur:[12],sides:['L','R'],sname:'腿伸直',demo:'sitreach',per:4,props:['chair'],face:90,mus:['ham','back'],ages:[18,120],unit:'公分',gear:'椅子',neg:1,
  how:['側身對鏡頭坐在椅子前緣，靠鏡頭那隻腳伸直','雙手重疊往腳尖伸，停 2 秒','膝蓋不要彎'],std:'指尖超過腳尖為正值，不到為負值；鏡頭依身高換算'},
-{id:'shflex',name:'肩關節活動度',part:'肩部',cat:'flex',type:'rom',dual:1,view:'正面',sug:1,dur:[10],demo:'shflex',frame:{y:1.08,h:2.45,w:1.3},per:4,face:40,mus:['delt'],ages:[6,120],unit:'度',goal:170,ang:'肩屈曲角度',
- how:['站直，雙手由前方往上舉','舉到最高停 2 秒','不要拱腰'],std:'鏡頭量測左右肩最大角度'},
+{id:'shflex',name:'肩關節活動度',part:'肩部',cat:'flex',type:'rom',view:'側面',sug:1,dur:[8],sides:['L','R'],sname:'手',demo:'shflex',frame:{y:1.08,h:2.45,w:1.3},per:4,face:90,mus:['delt'],ages:[6,120],unit:'度',goal:170,ang:'肩屈曲角度',
+ how:['側身對鏡頭站直，靠鏡頭那隻手往前往上舉','手肘伸直，舉到最高停 2 秒','身體站直，不要往後仰'],std:'從側面量髖、肩、手肘的夾角，左右手各測一次，取平均'},
 {id:'ohs',name:'過頭深蹲動作篩檢',part:'全身',cat:'flex',type:'ohs',dual:1,view:'正面',sug:1,maxrep:5,demo:'ohs',frame:{y:1.08,h:2.45,w:1.3},per:3.4,mus:['quad','glute','delt','back'],ages:[12,120],unit:'項',goal:4,
  how:['雙手高舉過頭','慢慢往下蹲再站起，共 5 次','能蹲多低就多低'],std:'檢查深度、膝蓋方向、軀幹、手臂 4 項'},
 {id:'bend',name:'站姿體前彎',part:'腿後側與下背',cat:'flex',type:'flexr',view:'側面',dur:[12],demo:'bend',per:5,face:90,mus:['ham','back','calf'],ages:[10,120],unit:'公分',low:1,vname:'指尖離地高度',
  how:['側身站好，雙腳併攏','膝蓋打直，慢慢往下彎，手往地面伸','到最低點停 2 秒，不要彈震'],std:'手掌平貼或指尖碰地＝良好；指尖到腳踝＝普通；只到小腿或膝蓋＝受限'},
 {id:'sitbend',name:'坐姿體前彎',part:'腿後側與下背',cat:'flex',type:'flexr',view:'側面',floor:1,dur:[12],demo:'sitbend',per:5,props:['mat'],face:90,frame:FLOOR,mus:['ham','back','calf'],ages:[10,120],unit:'公分',vname:'腳跟＝25 公分',gear:'墊子',
  how:['坐在地上，雙腿伸直，腳尖朝上','雙手重疊慢慢往前伸','膝蓋不要彎，到最遠停 2 秒'],std:'比照官方量法，腳跟底部為 25 公分；鏡頭依身高換算'},
-{id:'scratch',name:'徒手抓背',part:'肩部',cat:'flex',type:'flexr',view:'背面',dur:[12],sides:['L','R'],sname:'手在上',demo:'scratch',per:5,face:180,mus:['delt','triceps','back'],ages:[10,120],unit:'公分',neg:1,vname:'指尖重疊為正',
+{id:'scratch',name:'徒手抓背',part:'肩部',cat:'flex',type:'flexr',view:'背面',dur:[8],sides:['L','R'],sname:'手在上',demo:'scratch',per:5,face:180,mus:['delt','triceps','back'],ages:[10,120],unit:'公分',neg:1,vname:'指尖重疊為正',
  how:['比讚開始後，轉身背對鏡頭','一手從肩膀上方往下，一手從腰後往上','兩手指尖盡量靠近，停 2 秒'],std:'指尖可重疊或碰到＝良好；差一個拳頭以內＝普通；差更多＝受限'},
 {id:'wangel',name:'靠牆天使',part:'胸椎與肩部',cat:'flex',type:'flexr',wall:1,alt:'shflex',view:'側面',dur:[14],demo:'wangel',per:5,props:['wall'],face:90,frame:{y:1.08,h:2.45,w:1.3},mus:['delt','back'],ages:[12,120],unit:'度',vname:'手臂上舉角度',
  how:['側身對鏡頭，背、臀、後腦勺貼牆','雙手沿著牆往上舉到最高，停 2 秒','腰不要拱起來，手背盡量貼牆'],std:'同時檢查上舉角度、手離牆距離、腰有沒有代償'},
@@ -379,7 +379,7 @@ function asym(id,d){if(!d||d.L==null||d.R==null||(IT[id]&&IT[id].cat==='flex'))r
 function comp(p){if(!p.height||!p.weight||p.age<18)return null;const b=p.weight/Math.pow(p.height/100,2),l=b<18.5?0:b<24?1:b<27?2:3,w=p.waist?p.waist>=(p.sex==='M'?90:80):null;let s=[60,100,65,35][l];if(w)s=Math.min(s,Math.max(35,s-20));return{bmi:b,label:['體重過輕','健康體重','過重','肥胖'][l],level:[2,4,2,1][l],score:s,waist:w}}
 /* 後台出處表：每個項目用什麼判定 */
 const USE={ss1:['spb'],ss2:['spb'],gait4:['spb'],march3:['of'],march2:['cy'],march112:['of'],jack:[],burpee:['bp'],step3:['st'],grip:['cy','intl','aw'],bridge:[],plank:['pk'],splank:['sb'],situp:['su'],antirot:[],slsO:['yl','sp'],slsC:['sp'],tandem:['td','spb'],tug:['cy'],wallsit:[],cs30:['cy','mk'],sts5:['bo','aw','spb'],goblet:[],boxsq:[],rtap:['wd'],rcmd:[],rball:[],curl:['yl'],reach:['du'],sitreach:['yl'],shflex:['gl'],ohs:[],bend:['gr'],sitbend:['sr','hp','gr'],scratch:['yl','gr'],wangel:['gr'],k2w:['gr','wb'],ankle:['gr','wb'],squath:[]};
-const AGES={ss1:'行動能力分級，65 歲以上預設加測',ss2:'行動能力分級，65 歲以上預設加測',gait4:'行動能力分級，65 歲以上預設加測',march2:'55–95 歲',burpee:'18–29 歲、3 分鐘版',step3:'20–64 歲',grip:'20–95 歲（55 歲以上用台灣資料）',plank:'18–29 歲',splank:'18–55 歲',situp:'23–65 歲',slsO:'65–89 歲百分位，18–64 歲比平均',slsC:'18 歲以上比平均',tandem:'65 歲以上提醒',tug:'55–95 歲',cs30:'55–95 歲台灣百分位，20–54 歲國際平均',sts5:'14–85 歲',rtap:'18–65 歲比平均',curl:'65–89 歲',reach:'20 歲以上比平均',sitreach:'65–89 歲',shflex:'20 歲以上',bend:'不分年齡分級',sitbend:'女 23–65 歲、男 30–50 歲，其他用分級',scratch:'65–89 歲百分位，其他用分級',wangel:'不分年齡分級',k2w:'不分年齡分級',ankle:'不分年齡分級'};
+const AGES={ss1:'行動能力分級，63 歲以上必測',ss2:'行動能力分級，63 歲以上必測',gait4:'行動能力分級，63 歲以上必測',march2:'55–95 歲',burpee:'18–29 歲、3 分鐘版',step3:'20–64 歲',grip:'20–95 歲（55 歲以上用台灣資料）',plank:'18–29 歲',splank:'18–55 歲',situp:'23–65 歲',slsO:'65–89 歲百分位，18–64 歲比平均',slsC:'18 歲以上比平均',tandem:'65 歲以上提醒',tug:'55–95 歲',cs30:'55–95 歲台灣百分位，20–54 歲國際平均',sts5:'14–85 歲',rtap:'18–65 歲比平均',curl:'65–89 歲',reach:'20 歲以上比平均',sitreach:'65–89 歲',shflex:'20 歲以上',bend:'不分年齡分級',sitbend:'女 23–65 歲、男 30–50 歲，其他用分級',scratch:'65–89 歲百分位，其他用分級',wangel:'不分年齡分級',k2w:'不分年齡分級',ankle:'不分年齡分級'};
 const WHY={march3:'官方常模 115 年度建構中，先用節拍完成率',march112:'官方常模 115 年度建構中，先用節拍完成率',jack:'查不到同樣規則的常模',bridge:'文獻平均約 170 秒且做到力竭，本項最多 60 秒，不能直接套用',antirot:'文獻沒有這種測法的常模',wallsit:'雙腳靠牆蹲沒有公認常模，各網站數字差異很大',goblet:'依重量不同，無法用同一張表',boxsq:'查不到公認常模',rcmd:'本系統自訂測驗',rball:'本系統自訂測驗',ohs:'屬於動作品質篩檢',squath:'屬於無牆替代項目'};
 return{rate,asym,comp,LV,SRC,USE,AGES,WHY,row,pr,SLS,GR,WHERE,N,BD,SD}})();
 /* ===== 行動能力與跌倒風險提醒：依 SPPB 三項各 0–4 分。計分、分級、顏色、文字都只在這裡定義 ===== */
