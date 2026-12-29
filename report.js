@@ -6,11 +6,11 @@ var FLOOR={y:.42,h:1.05,w:2.15};
 var MUS={quad:'股四頭肌',ham:'腿後肌',calf:'小腿肌群',glute:'臀肌',abs:'腹直肌',oblique:'腹斜肌',back:'背肌',chest:'胸肌',delt:'三角肌',biceps:'肱二頭肌',triceps:'肱三頭肌',forearm:'前臂肌群',tib:'脛前肌'};
 var ITEMS=[
 {id:'march3',name:'3 分鐘漸進式原地抬膝踏步',part:'全身',cat:'cardio',type:'march',dual:1,view:'正面',dur:[180],bpm:[96,120,144],demo:'march',mus:['quad','glute','abs'],ages:[23,64],unit:'%',vname:'節拍完成率',hr:['運動前','第 1 分鐘','第 2 分鐘','第 3 分鐘','休息 1 分鐘後'],
- how:['跟著音樂節拍左右踏步，每分鐘會自動加快','膝蓋抬到螢幕上的標示線','手臂自然擺動，跟不上時可以停下來'],std:'節拍 96 → 120 → 144 拍／分，每分鐘加快 24 拍'},
+ how:['跟著音樂節拍左右踏步，每分鐘會自動加快','膝蓋抬到螢幕上的標示線','手臂自然擺動，跟不上時可以停下來'],std:'節拍 96 → 120 → 144 拍／分，每一拍踏一步，三分鐘共 360 步；心率由施測人員輸入'},
 {id:'march2',name:'2 分鐘原地抬膝踏步',part:'全身',cat:'cardio',type:'march',dual:1,view:'正面',dur:[120],demo:'march',mus:['quad','glute','abs'],ages:[65,120],unit:'次',vname:'右腳達標次數',hr:['運動前','結束時','休息 1 分鐘後'],
  how:['用自己最快的速度左右交替抬膝','膝蓋要碰到標示線才算一次','只計算右腳次數，累了可以慢下來'],std:'標示線＝出髂前上棘與膝蓋骨中點的一半高度'},
 {id:'march112',name:'2 分鐘固定踏頻抬膝踏步',part:'全身',cat:'cardio',type:'march',dual:1,view:'正面',dur:[120],bpm:[112],demo:'march',mus:['quad','glute','abs'],ages:[65,120],unit:'%',vname:'節拍完成率',sug:1,hr:['運動前','第 1 分鐘','第 2 分鐘','休息 1 分鐘後'],
- how:['跟著固定節拍左右踏步','膝蓋抬到標示線','維持平穩呼吸'],std:'115 年修正之科技檢測 65 歲以上心肺項目，每分鐘 112 拍'},
+ how:['跟著固定節拍左右踏步','膝蓋抬到標示線','維持平穩呼吸'],std:'115 年修正之科技檢測 65 歲以上心肺項目，每分鐘 112 拍，兩分鐘共 224 步'},
 {id:'jack',name:'原地開合跳',part:'全身',cat:'cardio',type:'reps',dual:1,space:1.9,view:'正面',dur:[60,180],demo:'jack',frame:{y:1.05,h:2.45,w:1.6},per:1.1,mus:['delt','calf','glute','quad'],ages:[15,64],unit:'次',goal:50,hr:['運動前','結束時','休息 1 分鐘後'],
  how:['雙腳打開同時雙手舉過肩','收腳、雙手放下算完成一次','落地時膝蓋微彎'],std:'時間內完成的最多次數'},
 {id:'burpee',name:'波比跳',part:'全身',cat:'cardio',type:'reps',view:'側面',dur:[60,180],demo:'burpee',frame:{y:1.05,h:2.5,w:2},per:3.2,face:55,mus:['quad','chest','abs','triceps'],ages:[15,55],unit:'次',goal:12,hr:['運動前','結束時','休息 1 分鐘後'],
@@ -18,7 +18,7 @@ var ITEMS=[
 {id:'step3',name:'3 分鐘登階測驗',part:'下肢',cat:'cardio',type:'step',view:'側面',dur:[180],bpm:[96],demo:'step',frame:{y:1.05,h:2.4,w:1.4},props:['box'],face:62,mus:['quad','glute','calf'],ages:[23,64],unit:'分',vname:'心肺耐力指數',gear:'35 公分台階',hr3:1,
  how:['上、上、下、下，四拍完成一次','站上台階時膝蓋要伸直','跟不上節拍連續 3 次就停止'],std:'台階 35 公分、96 拍／分；指數＝持續秒數×100÷(三次脈搏總和×2)'},
 {id:'grip',name:'雙手握力測驗',part:'手部',cat:'str',type:'grip',auto:'grip',view:'正面',demo:'grip',props:['grip'],mus:['forearm'],ages:[6,120],unit:'kg',gear:'數字顯示的電子握力計',
- how:['站直，手臂自然下垂，不貼身體','手肘微彎 0–15 度，用力握緊至少 3 秒','放鬆後把螢幕對準鏡頭框，系統自動讀數字'],std:'左右手各 2 次，取最大值；數字由鏡頭自動辨識'},
+ how:['站直，手臂自然下垂，不貼身體','手肘微彎 0–15 度，聽到「用力」全力握一秒，聽到「放開」馬上放開','放鬆後把螢幕對準鏡頭框，系統自動讀數字'],std:'量瞬間最大握力：左右手各 2 次，每次用力 1 秒，取最大值；數字由鏡頭自動辨識'},
 {id:'bridge',name:'仰臥橋式維持',part:'背部',cat:'endu',type:'hold',view:'側面',floor:1,cap:60,demo:'bridge',props:['mat'],face:90,frame:FLOOR,mus:['glute','ham','back'],ages:[12,120],unit:'秒',goal:60,gear:'墊子',ang:'髖關節角度',
  how:['仰躺屈膝，雙腳與臀同寬','臀部抬高到肩、髖、膝成一直線','保持呼吸，臀部掉下來就結束'],std:'最多 60 秒'},
 {id:'plank',name:'肘撐棒式',part:'核心',cat:'endu',type:'hold',view:'側面',floor:1,cap:240,demo:'plank',props:['mat'],face:90,frame:FLOOR,mus:['abs','oblique'],ages:[12,120],unit:'秒',goal:60,gear:'墊子',ang:'軀幹角度',
@@ -78,9 +78,9 @@ var ITEMS=[
 {id:'wangel',name:'靠牆天使',part:'胸椎與肩部',cat:'flex',type:'flexr',wall:1,alt:'shflex',view:'側面',dur:[14],demo:'wangel',per:5,props:['wall'],face:90,frame:{y:1.08,h:2.45,w:1.3},mus:['delt','back'],ages:[12,120],unit:'度',vname:'手臂上舉角度',
  how:['側身對鏡頭，背、臀、後腦勺貼牆','雙手沿著牆往上舉到最高，停 2 秒','腰不要拱起來，手背盡量貼牆'],std:'同時檢查上舉角度、手離牆距離、腰有沒有代償'},
 {id:'k2w',name:'膝靠牆測試',part:'腳踝',cat:'flex',type:'flexr',wall:1,alt:'ankle',view:'側面',dur:[12],sides:['L','R'],sname:'腳在前',demo:'k2w',per:4,props:['wallf'],face:90,mus:['calf','tib'],ages:[12,120],unit:'公分',vname:'腳尖到膝蓋前緣',
- how:['面對牆站弓箭步，靠鏡頭那隻腳在前，腳尖離牆約 10 公分','腳跟踩住地板，膝蓋往前碰牆','腳跟離地就不算'],std:'腳跟不離地，膝蓋超過腳尖 10 公分＝碰得到牆'},
+ how:['面對牆站弓箭步，靠鏡頭那隻腳在前，腳尖離牆約 10 公分','腳跟踩住地板，膝蓋往前碰牆','腳跟離地就不算'],std:'量的是距離（公分）：腳跟不離地，膝蓋最多超過腳尖幾公分。距離越長，腳踝活動度越好；小腿前傾角度一起記錄供參考'},
 {id:'ankle',name:'弓箭步腳踝活動度',part:'腳踝',cat:'flex',type:'flexr',view:'側面',dur:[12],sides:['L','R'],sname:'腳在前',demo:'lunge',per:4,face:90,mus:['calf','tib'],ages:[12,120],unit:'公分',vname:'膝蓋超過腳尖',
- how:['側身對鏡頭站弓箭步，靠鏡頭那隻腳在前','前腳腳跟踩住地板，膝蓋盡量往前推','腳跟離地就不算'],std:'不需要牆壁，量法和膝靠牆測試相同'},
+ how:['側身對鏡頭站弓箭步，靠鏡頭那隻腳在前','前腳腳跟踩住地板，膝蓋盡量往前推','腳跟離地就不算'],std:'量的是距離（公分）：腳跟不離地，膝蓋最多超過腳尖幾公分，量法和膝靠牆測試相同。距離越長，腳踝活動度越好；小腿前傾角度一起記錄供參考'},
 {id:'squath',name:'半蹲維持',part:'腿部',cat:'endu',type:'hold',dual:1,view:'側面',cap:120,demo:'squath',per:4,face:60,mus:['quad','glute'],ages:[12,120],unit:'秒',goal:45,ang:'膝關節角度',
  how:['雙腳與肩同寬，雙手往前平舉','蹲到膝蓋約 90 到 110 度停住','膝蓋痛就立刻停止'],std:'沒有牆壁時代替靠牆深蹲，膝角維持 65–125 度'}
 ];
@@ -101,7 +101,7 @@ const T=s=>s.trim().split('\n').map(l=>l.trim().split(/\s+/).map(Number));
 const SRC={
 cy:{s:'嘉義長者功能性體適能常模（Wang 等，2024）',t:'Functional Fitness Norms of Community-Dwelling Older Adults in Southern Rural Taiwan. Healthcare 2024;12(2):213',n:'台灣嘉義 72 個社區，3,332 人（男 1,057、女 2,275），55 歲以上',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10815020/',m:'資料收集於 2013–2014 年，偏鄉長者。'},
 yl:{s:'宜蘭長者體適能常模（2022，PMC9568649）',t:'Physical fitness and its correlation with handgrip strength in active community-dwelling older adults（2022）',n:'台灣宜蘭，2,130 人（男 547、女 1,583），65 歲以上',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9568649/',m:'參加健康促進活動的長者，可能比一般長者活躍。單腳站男性 65–69 歲的 P75 原文印成 414.10 秒，明顯是誤植，系統不採用該格，改由 P50 與 P90 推算。'},
-intl:{s:'國際成人握力常模（Tomkinson 等，2024）',t:'International norms for adult handgrip strength. J Sport Health Sci 2025;14:101014',n:'69 個國家與地區，約 240 萬人，20 歲以上',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC11863340/',m:'國際平均，台灣人數值通常略低；55 歲以上優先使用嘉義常模。'},
+intl:{s:'國際成人握力常模（Tomkinson 等，2024）',t:'International norms for adult handgrip strength. J Sport Health Sci 2025;14:101014',n:'69 個國家與地區，約 240 萬人，20 歲以上',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC11863340/',m:'國際平均，台灣人數值通常略低；55 歲以上優先使用嘉義常模。本系統量用力 1 秒的瞬間最大值，常模多為握住約 3 秒取最大值，數字可能略低，比較時要說明。'},
 aw:{s:'亞洲肌少症工作小組切點（AWGS）',t:'AWGS 2025 握力分齡切點；5 次坐站 12 秒為 AWGS 2019 切點',n:'亞洲專家共識',u:'https://joyce.healthspan.com.tw/web/official/b/awgs2025',m:'這是篩檢提醒，不是診斷。連結為中文整理頁。'},
 st:{s:'三分鐘登階等級常模（教育部體育署，中國醫藥大學附設醫院轉載）',t:'三分鐘登階測試等級常模，原始來源為教育部體育署體適能網站',n:'臺閩地區 20–64 歲男女',u:'https://www.cmuh.cmu.edu.tw/HealthEdus/Detail?no=9148',m:'醫院衛教頁轉載的五等級表。台階 35 公分、每分鐘 96 拍。'},
 su:{s:'臺閩地區仰臥起坐常模（台灣癌症基金會轉載）',t:'23–65 歲臺閩地區男女仰臥起坐 60 秒百分等級常模',n:'臺閩地區 23–65 歲男女',u:'https://www.canceraway.org.tw/pagelist.php?keyid=163',m:'頁面沒有寫調查年份。需屈膝、肘觸膝，捲腹成績不能直接比較。'},
@@ -116,7 +116,9 @@ bo:{s:'5 次坐站各年齡平均（Bohannon 等，2010）',t:'Sit-to-stand test
 wd:{s:'簡單視覺反應時間（Woods 等，2015）',t:'Factors influencing the latency of simple reaction time. Front Hum Neurosci 2015',n:'社區成人 1,469 人，18–65 歲，平均 231 毫秒',u:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4374455/',m:'螢幕、觸控和電視的延遲會讓數字變慢，前後測請用同一台設備。'},
 du:{s:'功能性前伸平均（Duncan 等，1990）',t:'Functional reach: a new clinical measure of balance. J Gerontol 1990（數值引自 PMC10892343）',n:'20–87 歲社區成人 128 人',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10892343/',m:'美國樣本，身高較高，台灣人數值可能較低。'},
 gl:{s:'肩屈曲活動度常模（Gill 等，2020）',t:'Shoulder range of movement in the general population. BMC Musculoskelet Disord 2020',n:'澳洲社區成人 2,404 人，20–91 歲',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC7549223/',m:'用第 25、50、75 百分位推算 PR。鏡頭量測和量角器可能有差異。'},
-wb:{s:'負重弓箭步測試平均（Mendeley Data，30–50 歲 500 人）',t:'Normative Values of Calf Muscle Flexibility in Healthy Adults: Weight-Bearing Lunge Test',n:'30–50 歲 500 人，右 9.94、左 9.70 公分',u:'https://data.mendeley.com/datasets/s9k2p7x2wv/1',m:'等級以您指定的 10 公分為達標線。左右差超過 1.5 公分提醒，依據 Hoch 與 McKeon 2011。'},
+wb:{s:'負重弓箭步國際常模（McBride 等，2026）',t:'International normative values for the weight-bearing lunge test across age and sex in 899 healthy adults. Musculoskelet Sci Pract 2026;82:103525',n:'加拿大、西班牙、伊朗健康成人 899 人，18 歲以上，分 7 個年齡層與性別',u:'https://doi.org/10.1016/j.msksp.2026.103525',m:'量的是距離（公分），不是角度。原文需付費，分組數字取自整理網站 fitnessnorms.com，第 50 百分位以平均值代替，所以 PR 標示「約」。沒有台灣人資料。良好／普通／受限仍以您指定的 10 公分為達標線；左右差超過 1.5 公分提醒，依據 Hoch 與 McKeon 2011。'},
+vo:{s:'三分鐘漸進式踏步推估最大攝氧量公式（台灣成人，2021）',t:'Development and Validation of 3 Min Incremental Step-In-Place Test for Predicting Maximal Oxygen Uptake in Home Settings. Int J Environ Res Public Health 2021',n:'台灣健康成人 205 人，20–64 歲；節拍 96→120→144，和本系統相同',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC8535254/',m:'採用不需體脂率的 BMI 版本：55.761 − 0.152×年齡 + 6.204（男）− 0.632×BMI − 0.120×運動前心率 + 0.267×（第 3 分鐘 − 休息 1 分鐘後心率）。解釋力 R² 0.578，標準誤 4.64 毫升／公斤／分。原研究用胸帶量心率。系統只在做滿 3 分鐘、完成率 75% 以上才推估，這條界線由系統設定。'},
+fr:{s:'最大攝氧量國際參考值（FRIEND，2022）',t:'Updated Reference Standards for Cardiorespiratory Fitness Measured with Cardiopulmonary Exercise Testing. Mayo Clin Proc 2022',n:'美國健康成人跑步機測驗 16,278 次，20–89 歲',u:'https://www.mayoclinicproceedings.org/article/S0025-6196(21)00645-5/fulltext',m:'美國人、跑步機直接量測；本系統是用心率推估，所以 PR 標示「約」，只適合看大概位置和自己前後比較。百分位表取自引用原文表 3 的整理頁。'},
 spb:{s:'SPPB 簡易身體表現功能量表',t:'Guralnik JM 等，A short physical performance battery assessing lower extremity function. J Gerontol 1994;49(2):M85–M94；計分表見 SRALab 公布的 SPPB 施測說明',n:'美國 3 個社區，5,000 多位 71 歲以上長者',u:'https://www.sralab.org/sites/default/files/2018-03/SPPB-Score-Tool.pdf',m:'平衡、4 公尺步行、5 次坐站各 0–4 分，總分 12 分。10–12 良好、7–9 留意、0–6 需要加強是行動能力分級，不是跌倒機率。單項的顏色（4 分綠、3 分黃、0–2 分紅）是本系統依總分標準等比例訂的。5 次坐站以第 5 次站直停錶。'},
 fq:{s:'跌倒三題問卷（美國 CDC STEADI）',t:'STEADI Three Key Questions',n:'給 65 歲以上長者的跌倒風險篩檢提問',u:'https://www.cdc.gov/steadi/media/pdfs/steadi-pocketguide-508.pdf',m:'任一題答「是」，就建議請專業人員進一步評估。中文題目由本系統翻譯。'},
 bm:{s:'成人 BMI 標準（國民健康署）',t:'18.5–24 為健康體重，24–27 過重，27 以上肥胖',n:'台灣成人',u:'https://www.hpa.gov.tw',m:'未滿 18 歲不適用。BMI 不能分辨肌肉與脂肪。連結為國健署首頁，這項是一般公認標準。'},
@@ -322,6 +324,29 @@ sitbend:{M:T(`30 16 23.5 35 42`),F:T(`23 20 27 33 39
 51 21 27 33 39
 56 21 26 33 39
 61 19 26 32 38`),src:{M:'hp',F:'sr'},max:{M:50,F:65}}};
+/* 最大攝氧量（跑步機，P10–P90）、負重弓箭步（P5 25 50 75 95） */
+N.vo2={M:T(`20 28.6 35.2 40.0 43.6 46.5 49.0 51.9 54.5 58.6
+30 24.9 29.8 33.5 37.0 39.7 43.4 46.4 50.0 55.5
+40 22.1 26.7 29.7 32.4 35.3 37.9 40.9 45.2 50.8
+50 18.6 22.2 24.5 26.9 29.2 31.8 34.3 38.3 43.4
+60 15.8 18.5 20.7 22.8 24.6 26.5 28.7 32.0 37.1`),F:T(`20 22.5 27.2 30.8 34.0 36.6 39.0 41.8 44.8 49.0
+30 18.6 21.9 24.2 26.4 28.3 31.0 33.6 37.0 42.1
+40 17.2 19.7 21.8 23.9 25.7 27.7 30.0 33.0 37.8
+50 16.5 18.5 20.1 21.5 22.9 24.6 26.3 28.4 32.4
+60 13.4 15.4 17.0 18.3 19.6 20.9 22.4 24.3 27.3`),src:'fr',max:64,P:[10,20,30,40,50,60,70,80,90]};
+N.k2w=N.ankle={M:T(`18 4.7 8.0 11.0 13.2 22.1
+30 4.3 8.8 11.2 14.0 20.5
+40 6.1 8.0 11.0 14.0 18.0
+50 4.9 7.5 10.4 13.8 17.8
+60 4.2 7.0 9.5 10.6 17.2
+70 2.0 5.8 7.4 9.9 11.0
+80 3.2 5.0 6.6 8.0 11.8`),F:T(`18 4.7 9.8 11.3 12.8 17.9
+30 4.9 9.8 11.4 13.8 17.9
+40 4.6 8.6 10.4 13.0 14.5
+50 4.0 7.5 9.5 11.5 14.5
+60 2.2 7.0 8.0 9.0 13.8
+70 2.0 5.0 6.5 8.0 10.8
+80 0.3 5.0 5.7 6.2 10.8`),src:'wb',max:120,P:[5,25,50,75,95]};
 /* 平均±標準差：年齡起 平均 標準差 */
 const SD={cs30:{M:T(`20 24.2 6.3`),F:T(`20 22.6 6.2`),src:'mk',max:54},
 sts5:{A:T(`14 6.5 1.2
@@ -360,7 +385,8 @@ function rate(id,per,r,cfg){cfg=cfg||{};const it=IT[id],v=r&&r.value;if(v==null|
  if(!o){if(id==='grip'){o=byTable('gripCY',per,v)||byTable('gripINT',per,v);const b=byTable('gripINT',per,v);if(o&&b&&o.src!==b.src)o.note='國際同齡 PR '+b.pr}
   else if(id==='burpee'){if(r.dur===180&&age>=18&&age<=29){const c=sex==='M'?[37,46,66,75]:[25,36,60,71];let l=1;c.forEach((x,i)=>{if(v>x)l=i+2});o={kind:'band',level:l,score:[0,20,40,60,80,100][l],label:LV[l],src:SRC.bp.s,k:'bp'}}}
   else o=byTable(id,per,v)||byBand(id,per,v)||bySD(id,per,v)}
- const g0=byGrade(id,r,v);if(g0){if(o){o.note=(o.note?o.note+'；':'')+g0.label;if(g0.g===1)o.g=1}else o=g0}
+ let vo=null;if(!o&&id==='march3'){vo=vo2(per,r);if(vo.v!=null){o=byTable('vo2',per,vo.v);if(o){o.about=1;o.vo2=vo.v;delete o.mid;o.label='心肺'+o.label;o.note='依推估最大攝氧量 '+vo.v.toFixed(1)+' 毫升／公斤／分（誤差約 ±4.6）';o.src='完成率依音樂節拍；'+SRC.vo.s+'；'+SRC.fr.s;o.k='vo'}}}
+ const g0=byGrade(id,r,v);if(g0){if(o){if(o.k==='wb')o.about=1;o.note=(o.note?o.note+'；':'')+(o.k==='wb'?'徒手分級：':'')+g0.label;if(g0.g===1)o.g=1}else o=g0}
  if(id==='grip'&&age>=50){const c=age>=65?(sex==='M'?28:18):(sex==='M'?34:20);if(v<c)flags.push('握力低於 '+c+' 公斤（亞洲肌少症工作小組切點），建議由醫療人員進一步評估')}
  if(id==='sts5'&&age>=50&&v>=12)flags.push('5 次坐站達 12 秒以上（AWGS 2019 切點），建議由醫療人員進一步評估');
  if(id==='tandem'&&age>=65&&v<10)flags.push('前後站立不到 10 秒，跌倒風險較高，建議由醫療人員進一步評估');
@@ -369,19 +395,21 @@ function rate(id,per,r,cfg){cfg=cfg||{};const it=IT[id],v=r&&r.value;if(v==null|
  if(!o&&age>=18){if(id==='slsO'||id==='slsC'){const t=at(SLS,age),m=t[id==='slsO'?(sex==='F'?1:2):(sex==='F'?3:4)];o=mean(v,Math.min(m,it.cap),'sp')}
   else if(id==='reach'&&age>=20)o=mean(v,at(RCH,age)[sex==='M'?1:2],'du');else if(id==='rtap'&&age<=65)o=mean(v,231,'wd',1);else if(id==='splank'&&age<=55)o=mean(v,77,'sb')}
  if(!o){const g=cfg.goals&&cfg.goals[id]!=null&&cfg.goals[id]!==''?+cfg.goals[id]:null,G=it.goal&&r.dur===180&&(id==='jack'||id==='burpee')?Math.round(it.goal*2.5):it.goal,own='參考目標 '+(g||G||it.goalLow||12)+' '+it.unit+'，非常模';
-  if(it.unit==='%')o={kind:'goal',score:Math.round(Math.min(100,v)),label:'完成率 '+Math.round(v)+'%',src:'節拍與抬膝高度達標比例；官方常模建構中',k:'of'};
+  if(it.unit==='%')o={kind:'goal',score:Math.round(Math.min(100,v)),label:'完成率 '+Math.round(v)+'%',src:'節拍與抬膝高度達標比例；官方常模建構中'+(vo&&vo.why?'。'+vo.why:''),k:'of'};
   else if(it.low&&(g||it.goalLow||id==='sts5')){const q=g||it.goalLow||12;o={kind:'goal',score:Math.round(Math.min(100,q/v*100)),label:v<=q?'達標':'未達標',src:own}}
   else if(g||G){const q=g||G;o={kind:'goal',score:Math.max(0,Math.round(Math.min(100,v/q*100))),label:v>=q?'達標':'達成 '+Math.max(0,Math.round(v/q*100))+'%',src:id==='tandem'?SRC.td.s:own,k:id==='tandem'?'td':undefined}}
   else o={kind:'base',score:null,label:'已記錄',src:'這個年齡沒有適用常模，作為個人前後測基準'}}
  if(o.score!=null)o.score=Math.max(0,Math.min(100,o.score));o.flags=flags;return o}
 function asym(id,d){if(!d||d.L==null||d.R==null||(IT[id]&&IT[id].cat==='flex'))return null;const m=Math.max(d.L,d.R);if(!(m>0))return null;const p=Math.round(Math.abs(d.L-d.R)/m*100);return{p,warn:p>(id==='grip'?10:20),weak:d.L<d.R?'左':'右'}}
 /* 身體組成 */
+/* 三分鐘漸進式踏步 → 推估最大攝氧量（台灣成人 BMI 公式） */
+function vo2(per,r){const h=(r&&r.hr)||{},a=h['運動前'],b=h['第 3 分鐘'],c=h['休息 1 分鐘後'],ok=x=>x!=null&&x>=30&&x<=240;if(!(per.age>=20&&per.age<=64)||!per.height||!per.weight)return{why:'推估公式只適用 20–64 歲'};if(r.d&&r.d.提早停止秒數!=null)return{why:'沒有做滿 3 分鐘，不推估最大攝氧量'};if(r.value<75)return{why:'節拍完成率未滿 75%，不推估最大攝氧量'};if(![a,b,c].every(ok))return{why:'填入運動前、第 3 分鐘、休息 1 分鐘後的心率，就能推估最大攝氧量並對照常模'};if(b<=a||c>b)return{why:'心率數字不合理（第 3 分鐘應該最高），請確認後再推估'};const v=55.761-.152*per.age+(per.sex==='M'?6.204:0)-.632*per.weight/Math.pow(per.height/100,2)-.12*a+.267*(b-c);return v>=8&&v<=75?{v:Math.round(v*10)/10}:{why:'推估結果超出合理範圍，請確認心率、身高與體重'}}
 function comp(p){if(!p.height||!p.weight||p.age<18)return null;const b=p.weight/Math.pow(p.height/100,2),l=b<18.5?0:b<24?1:b<27?2:3,w=p.waist?p.waist>=(p.sex==='M'?90:80):null;let s=[60,100,65,35][l];if(w)s=Math.min(s,Math.max(35,s-20));return{bmi:b,label:['體重過輕','健康體重','過重','肥胖'][l],level:[2,4,2,1][l],score:s,waist:w}}
 /* 後台出處表：每個項目用什麼判定 */
-const USE={ss1:['spb'],ss2:['spb'],gait4:['spb'],march3:['of'],march2:['cy'],march112:['of'],jack:[],burpee:['bp'],step3:['st'],grip:['cy','intl','aw'],bridge:[],plank:['pk'],splank:['sb'],situp:['su'],antirot:[],slsO:['yl','sp'],slsC:['sp'],tandem:['td','spb'],tug:['cy'],wallsit:[],cs30:['cy','mk'],sts5:['bo','aw','spb'],goblet:[],boxsq:[],rtap:['wd'],rcmd:[],rball:[],curl:['yl'],reach:['du'],sitreach:['yl'],shflex:['gl'],ohs:[],bend:['gr'],sitbend:['sr','hp','gr'],scratch:['yl','gr'],wangel:['gr'],k2w:['gr','wb'],ankle:['gr','wb'],squath:[]};
-const AGES={ss1:'行動能力分級，63 歲以上必測',ss2:'行動能力分級，63 歲以上必測',gait4:'行動能力分級，63 歲以上必測',march2:'55–95 歲',burpee:'18–29 歲、3 分鐘版',step3:'20–64 歲',grip:'20–95 歲（55 歲以上用台灣資料）',plank:'18–29 歲',splank:'18–55 歲',situp:'23–65 歲',slsO:'65–89 歲百分位，18–64 歲比平均',slsC:'18 歲以上比平均',tandem:'65 歲以上提醒',tug:'55–95 歲',cs30:'55–95 歲台灣百分位，20–54 歲國際平均',sts5:'14–85 歲',rtap:'18–65 歲比平均',curl:'65–89 歲',reach:'20 歲以上比平均',sitreach:'65–89 歲',shflex:'20 歲以上',bend:'不分年齡分級',sitbend:'女 23–65 歲、男 30–50 歲，其他用分級',scratch:'65–89 歲百分位，其他用分級',wangel:'不分年齡分級',k2w:'不分年齡分級',ankle:'不分年齡分級'};
-const WHY={march3:'官方常模 115 年度建構中，先用節拍完成率',march112:'官方常模 115 年度建構中，先用節拍完成率',jack:'查不到同樣規則的常模',bridge:'文獻平均約 170 秒且做到力竭，本項最多 60 秒，不能直接套用',antirot:'文獻沒有這種測法的常模',wallsit:'雙腳靠牆蹲沒有公認常模，各網站數字差異很大',goblet:'依重量不同，無法用同一張表',boxsq:'查不到公認常模',rcmd:'本系統自訂測驗',rball:'本系統自訂測驗',ohs:'屬於動作品質篩檢',squath:'屬於無牆替代項目'};
-return{rate,asym,comp,LV,SRC,USE,AGES,WHY,row,pr,SLS,GR,WHERE,N,BD,SD}})();
+const USE={ss1:['spb'],ss2:['spb'],gait4:['spb'],march3:['of','vo','fr'],march2:['cy'],march112:['of'],jack:[],burpee:['bp'],step3:['st'],grip:['cy','intl','aw'],bridge:[],plank:['pk'],splank:['sb'],situp:['su'],antirot:[],slsO:['yl','sp'],slsC:['sp'],tandem:['td','spb'],tug:['cy'],wallsit:[],cs30:['cy','mk'],sts5:['bo','aw','spb'],goblet:[],boxsq:[],rtap:['wd'],rcmd:[],rball:[],curl:['yl'],reach:['du'],sitreach:['yl'],shflex:['gl'],ohs:[],bend:['gr'],sitbend:['sr','hp','gr'],scratch:['yl','gr'],wangel:['gr'],k2w:['wb','gr'],ankle:['wb','gr'],squath:[]};
+const AGES={ss1:'行動能力分級，63 歲以上必測',ss2:'行動能力分級，63 歲以上必測',gait4:'行動能力分級，63 歲以上必測',march2:'55–95 歲',burpee:'18–29 歲、3 分鐘版',step3:'20–64 歲',grip:'20–95 歲（55 歲以上用台灣資料）',plank:'18–29 歲',splank:'18–55 歲',situp:'23–65 歲',slsO:'65–89 歲百分位，18–64 歲比平均',slsC:'18 歲以上比平均',tandem:'65 歲以上提醒',tug:'55–95 歲',cs30:'55–95 歲台灣百分位，20–54 歲國際平均',sts5:'14–85 歲',rtap:'18–65 歲比平均',curl:'65–89 歲',reach:'20 歲以上比平均',sitreach:'65–89 歲',shflex:'20 歲以上',bend:'不分年齡分級',sitbend:'女 23–65 歲、男 30–50 歲，其他用分級',scratch:'65–89 歲百分位，其他用分級',wangel:'不分年齡分級',k2w:'18 歲以上百分位，另加良好／普通／受限',ankle:'18 歲以上百分位，另加良好／普通／受限',march3:'20–64 歲：輸入三個心率後推估最大攝氧量，對照百分位'};
+const WHY={march112:'官方常模 115 年度建構中，先用節拍完成率',jack:'查不到同樣規則的常模',bridge:'文獻平均約 170 秒且做到力竭，本項最多 60 秒，不能直接套用',antirot:'文獻沒有這種測法的常模',wallsit:'雙腳靠牆蹲沒有公認常模，各網站數字差異很大',goblet:'依重量不同，無法用同一張表',boxsq:'查不到公認常模',rcmd:'本系統自訂測驗',rball:'本系統自訂測驗',ohs:'屬於動作品質篩檢',squath:'屬於無牆替代項目'};
+return{vo2,rate,asym,comp,LV,SRC,USE,AGES,WHY,row,pr,SLS,GR,WHERE,N,BD,SD}})();
 /* ===== 行動能力與跌倒風險提醒：依 SPPB 三項各 0–4 分。計分、分級、顏色、文字都只在這裡定義 ===== */
 var SPPB=(function(){
 const IDS=['ss1','ss2','tandem','gait4','sts5'],NEW=['ss1','ss2','gait4'],Q=['過去一年有沒有跌倒？','站立或走路時會不會覺得不穩？','會不會擔心跌倒？'],PRO='建議請專業人員進一步評估';
