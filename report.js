@@ -59,27 +59,27 @@ var ITEMS=[
  how:['看到、聽到口令立刻做動作','舉右手、舉左手、抬右腳、抬左腳、跳','做完馬上站回原位'],std:'10 題，依正確率與反應時間評分'},
 {id:'rball',name:'反應球測驗',cat:'react',type:'ball',view:'正面',rounds:10,demo:'ball',per:2.4,props:['balls'],mus:['forearm','delt'],ages:[6,120],unit:'次',goal:10,gear:'兩顆顏色鮮豔的球（黃、橘、綠、藍都可以）',
  how:['兩手各拿一顆球','聽到右手或左手，立刻拋起那一顆再接住','鏡頭會自動判斷有沒有接住'],std:'10 題，自動記錄接住次數與反應時間'},
-{id:'curl',name:'30 秒手臂屈舉',part:'手部',cat:'endu',type:'reps',view:'側面',dur:[30],sug:1,demo:'curl',per:1.8,props:['chair','dumbbell'],mus:['biceps'],ages:[18,120],unit:'次',goal:15,gear:'啞鈴、椅子',load:1,
+{id:'curl',duo:1,space:1.2,fw:0.65,name:'30 秒手臂屈舉',part:'手部',cat:'endu',type:'reps',view:'側面',dur:[30],sug:1,demo:'curl',per:1.8,props:['chair','dumbbell'],mus:['biceps'],ages:[18,120],unit:'次',goal:15,gear:'啞鈴、椅子',load:1,
  how:['坐直，右手拿啞鈴自然垂下','手肘彎起到底再完全放下','30 秒內做越多次越好'],std:'65 歲以上官方肌力項目之一，慣用手施測'},
-{id:'reach',name:'功能性前伸',part:'全身',cat:'balance',type:'reach',view:'側面',sug:1,demo:'reach',per:4,face:90,mus:['calf','glute','back'],ages:[18,120],unit:'公分',goal:25,
+{id:'reach',duo:1,space:1.45,fw:1.15,name:'功能性前伸',part:'全身',cat:'balance',type:'reach',view:'側面',sug:1,demo:'reach',per:4,face:90,mus:['calf','glute','back'],ages:[18,120],unit:'公分',goal:25,
  how:['側身站好，手臂向前平舉','腳跟不離地，盡量往前伸','腳不能移動'],std:'鏡頭依身高換算前伸距離，為估計值'},
-{id:'sitreach',name:'椅子坐姿體前彎',part:'腿後側',cat:'flex',type:'flexr',view:'側面',sug:1,dur:[12],sides:['L','R'],sname:'腿伸直',demo:'sitreach',per:4,props:['chair'],face:90,mus:['ham','back'],ages:[18,120],unit:'公分',gear:'椅子',neg:1,
+{id:'sitreach',duo:1,space:1.5,fw:1.1,name:'椅子坐姿體前彎',part:'腿後側',cat:'flex',type:'flexr',view:'側面',sug:1,dur:[12],sides:['L','R'],sname:'腿伸直',demo:'sitreach',per:4,props:['chair'],face:90,mus:['ham','back'],ages:[18,120],unit:'公分',gear:'椅子',neg:1,
  how:['側身對鏡頭坐在椅子前緣，靠鏡頭那隻腳伸直','雙手重疊往腳尖伸，停 2 秒','膝蓋不要彎'],std:'指尖超過腳尖為正值，不到為負值；鏡頭依身高換算'},
-{id:'shflex',name:'肩關節活動度',part:'肩部',cat:'flex',type:'rom',view:'側面',sug:1,dur:[8],sides:['L','R'],sname:'手',demo:'shflex',frame:{y:1.08,h:2.45,w:1.3},per:4,face:90,mus:['delt'],ages:[6,120],unit:'度',goal:170,ang:'肩屈曲角度',
+{id:'shflex',duo:1,space:1.25,fw:0.85,name:'肩關節活動度',part:'肩部',cat:'flex',type:'rom',view:'側面',sug:1,dur:[8],sides:['L','R'],sname:'手',demo:'shflex',frame:{y:1.08,h:2.45,w:1.3},per:4,face:90,mus:['delt'],ages:[6,120],unit:'度',goal:170,ang:'肩屈曲角度',
  how:['側身對鏡頭站直，靠鏡頭那隻手往前往上舉','手肘伸直，舉到最高停 2 秒','身體站直，不要往後仰'],std:'從側面量髖、肩、手肘的夾角，左右手各測一次，取平均'},
 {id:'ohs',name:'過頭深蹲動作篩檢',part:'全身',cat:'flex',type:'ohs',dual:1,view:'正面',sug:1,maxrep:5,demo:'ohs',frame:{y:1.08,h:2.45,w:1.3},per:3.4,mus:['quad','glute','delt','back'],ages:[12,120],unit:'項',goal:4,
  how:['雙手高舉過頭','慢慢往下蹲再站起，共 5 次','能蹲多低就多低'],std:'檢查深度、膝蓋方向、軀幹、手臂 4 項'},
-{id:'bend',name:'站姿體前彎',part:'腿後側與下背',cat:'flex',type:'flexr',view:'側面',dur:[12],demo:'bend',per:5,face:90,mus:['ham','back','calf'],ages:[10,120],unit:'公分',low:1,vname:'指尖離地高度',
+{id:'bend',duo:1,space:1.2,fw:0.7,name:'站姿體前彎',part:'腿後側與下背',cat:'flex',type:'flexr',view:'側面',dur:[12],demo:'bend',per:5,face:90,mus:['ham','back','calf'],ages:[10,120],unit:'公分',low:1,vname:'指尖離地高度',
  how:['側身站好，雙腳併攏','膝蓋打直，慢慢往下彎，手往地面伸','到最低點停 2 秒，不要彈震'],std:'手掌平貼或指尖碰地＝良好；指尖到腳踝＝普通；只到小腿或膝蓋＝受限'},
 {id:'sitbend',name:'坐姿體前彎',part:'腿後側與下背',cat:'flex',type:'flexr',view:'側面',floor:1,dur:[12],demo:'sitbend',per:5,props:['mat'],face:90,frame:FLOOR,mus:['ham','back','calf'],ages:[10,120],unit:'公分',vname:'腳跟＝25 公分',gear:'墊子',
  how:['坐在地上，雙腿伸直，腳尖朝上','雙手重疊慢慢往前伸','膝蓋不要彎，到最遠停 2 秒'],std:'比照官方量法，腳跟底部為 25 公分；鏡頭依身高換算'},
-{id:'scratch',name:'徒手抓背',part:'肩部',cat:'flex',type:'flexr',view:'背面',dur:[8],sides:['L','R'],sname:'手在上',demo:'scratch',per:5,face:180,mus:['delt','triceps','back'],ages:[10,120],unit:'公分',neg:1,vname:'指尖重疊為正',
+{id:'scratch',duo:1,space:1.2,name:'徒手抓背',part:'肩部',cat:'flex',type:'flexr',view:'背面',dur:[8],sides:['L','R'],sname:'手在上',demo:'scratch',per:5,face:180,mus:['delt','triceps','back'],ages:[10,120],unit:'公分',neg:1,vname:'指尖重疊為正',
  how:['比讚開始後，轉身背對鏡頭','一手從肩膀上方往下，一手從腰後往上','兩手指尖盡量靠近，停 2 秒'],std:'指尖可重疊或碰到＝良好；差一個拳頭以內＝普通；差更多＝受限'},
 {id:'wangel',name:'靠牆天使',part:'胸椎與肩部',cat:'flex',type:'flexr',wall:1,alt:'shflex',view:'側面',dur:[14],demo:'wangel',per:5,props:['wall'],face:90,frame:{y:1.08,h:2.45,w:1.3},mus:['delt','back'],ages:[12,120],unit:'度',vname:'手臂上舉角度',
  how:['側身對鏡頭，背、臀、後腦勺貼牆','雙手沿著牆往上舉到最高，停 2 秒','腰不要拱起來，手背盡量貼牆'],std:'同時檢查上舉角度、手離牆距離、腰有沒有代償'},
 {id:'k2w',name:'膝靠牆測試',part:'腳踝',cat:'flex',type:'flexr',wall:1,alt:'ankle',view:'側面',dur:[12],sides:['L','R'],sname:'腳在前',demo:'k2w',per:4,props:['wallf'],face:90,mus:['calf','tib'],ages:[12,120],unit:'公分',vname:'腳尖到膝蓋前緣',
  how:['面對牆站弓箭步，靠鏡頭那隻腳在前，腳尖離牆約 10 公分','腳跟踩住地板，膝蓋往前碰牆','腳跟離地就不算'],std:'量的是距離（公分）：腳跟不離地，膝蓋最多超過腳尖幾公分。距離越長，腳踝活動度越好；小腿前傾角度一起記錄供參考'},
-{id:'ankle',name:'弓箭步腳踝活動度',part:'腳踝',cat:'flex',type:'flexr',view:'側面',dur:[12],sides:['L','R'],sname:'腳在前',demo:'lunge',per:4,face:90,mus:['calf','tib'],ages:[12,120],unit:'公分',vname:'膝蓋超過腳尖',
+{id:'ankle',duo:1,space:1.5,fw:0.75,name:'弓箭步腳踝活動度',part:'腳踝',cat:'flex',type:'flexr',view:'側面',dur:[12],sides:['L','R'],sname:'腳在前',demo:'lunge',per:4,face:90,mus:['calf','tib'],ages:[12,120],unit:'公分',vname:'膝蓋超過腳尖',
  how:['側身對鏡頭站弓箭步，靠鏡頭那隻腳在前','前腳腳跟踩住地板，膝蓋盡量往前推','腳跟離地就不算'],std:'量的是距離（公分）：腳跟不離地，膝蓋最多超過腳尖幾公分，量法和膝靠牆測試相同。距離越長，腳踝活動度越好；小腿前傾角度一起記錄供參考'},
 {id:'squath',name:'半蹲維持',part:'腿部',cat:'endu',type:'hold',dual:1,view:'側面',cap:120,demo:'squath',per:4,face:60,mus:['quad','glute'],ages:[12,120],unit:'秒',goal:45,ang:'膝關節角度',
  how:['雙腳與肩同寬，雙手往前平舉','蹲到膝蓋約 90 到 110 度停住','膝蓋痛就立刻停止'],std:'沒有牆壁時代替靠牆深蹲，膝角維持 65–125 度'}
@@ -92,6 +92,8 @@ var PRESETS=[{id:'five',name:'五大體適能・成人',desc:'23–64 歲，五�
 {id:'elder',name:'長者標準組',desc:'65 歲以上',items:['march2','grip','cs30','slsO','tandem','tug']},
 {id:'sppb',name:'行動能力與跌倒風險提醒',desc:'65 歲以上，平衡、步行、坐站',items:['ss1','ss2','tandem','gait4','sts5']},
 {id:'space',name:'簡易無道具組',desc:'空間小、時間短',items:['slsO','cs30','rcmd','shflex']}];
+/* 雙人測法：duo／dual 的項目可以兩人一起測，也可以改成輪流；其他項目固定輪流 */
+var canDuo=i=>!!(i.dual||i.duo),together=(id,pt)=>canDuo(IT[id])&&((pt&&pt[id])||CFG.v.pair)!=='turn';
 /* 依場地換成有牆或沒牆的項目 */
 var byWall=(ids,wall)=>{const o=[];ids.forEach(id=>{const i=IT[id];if(!i)return;const x=!wall&&i.wall?i.alt:id;if(x&&!o.includes(x))o.push(x)});return o};
 /* ===== 常模、切點與出處 ===== */
